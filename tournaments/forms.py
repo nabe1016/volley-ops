@@ -127,7 +127,10 @@ class TournamentSettingsForm(forms.ModelForm):
         if cleaned["match_interval_minutes"] < 0:
             raise ValidationError("試合間隔は0分以上で入力してください。")
         if cleaned["lunch_break_minutes"] is None:
-            cleaned["lunch_break_minutes"] = self.instance.lunch_break_minutes or 45
+            saved_minutes = self.data.get("lunch_break_minutes_saved")
+            cleaned["lunch_break_minutes"] = (
+                int(saved_minutes) if saved_minutes else self.instance.lunch_break_minutes or 45
+            )
         if cleaned["lunch_break_minutes"] < 0:
             raise ValidationError("昼休憩時間は0分以上で入力してください。")
         return cleaned
