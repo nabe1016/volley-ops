@@ -52,6 +52,62 @@ a {
   font-size: 20px;
 }
 
+.header-actions {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-left: auto;
+}
+
+.menu-button {
+  display: inline-grid;
+  place-items: center;
+  gap: 4px;
+  width: 42px;
+  height: 42px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #fff;
+}
+
+.menu-button span {
+  display: block;
+  width: 18px;
+  height: 2px;
+  border-radius: 999px;
+  background: var(--ink);
+}
+
+.site-menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: clamp(16px, 5vw, 40px);
+  z-index: 10;
+  display: none;
+  width: min(300px, calc(100vw - 32px));
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #fff;
+  box-shadow: 0 18px 48px rgba(23, 33, 27, 0.16);
+}
+
+.site-menu.open {
+  display: grid;
+}
+
+.site-menu a {
+  padding: 12px;
+  border-radius: 8px;
+  color: var(--ink);
+  font-weight: 800;
+}
+
+.site-menu a:hover {
+  background: #eef1eb;
+}
+
 .header-note,
 .muted,
 small {
@@ -550,6 +606,33 @@ input[type="checkbox"] {
   border-radius: 8px;
   background: #fff2da;
   color: var(--warn);
+  font-weight: 800;
+}
+
+.howto-grid {
+  display: grid;
+  gap: 14px;
+}
+
+.howto-item {
+  display: grid;
+  gap: 8px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.howto-item:last-child {
+  border-bottom: 0;
+}
+
+.step-badge {
+  display: inline-grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 999px;
+  background: #e3f3eb;
+  color: var(--accent-strong);
   font-weight: 800;
 }
 

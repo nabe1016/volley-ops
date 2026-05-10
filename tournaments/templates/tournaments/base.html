@@ -10,7 +10,27 @@
 <body>
   <header class="app-header">
     <a class="brand" href="{% url 'tournaments:home' %}">VolleyOps</a>
-    <span class="header-note">大会進行を軽く、正確に</span>
+    <div class="header-actions">
+      <span class="header-note">大会進行を軽く、正確に</span>
+      <button class="menu-button" type="button" aria-expanded="false" aria-controls="site-menu" data-menu-toggle>
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+    </div>
+    <nav class="site-menu" id="site-menu" data-site-menu>
+      <a href="{% url 'tournaments:home' %}">大会一覧</a>
+      {% if tournament %}
+        <a href="{{ tournament.get_absolute_url }}">大会進捗</a>
+        {% if request.user.is_staff %}
+          <a href="{% url 'tournaments:manage_settings' tournament.slug %}">大会管理メニュー</a>
+          <a href="{% url 'tournaments:manage_teams' tournament.slug %}">チーム一括取込</a>
+          <a href="{% url 'tournaments:schedule_preview' tournament.slug %}">進行表プレビュー</a>
+          <a href="{% url 'tournaments:manage_matches' tournament.slug %}">試合管理</a>
+          <a href="{% url 'tournaments:how_to' tournament.slug %}">How to</a>
+        {% endif %}
+      {% endif %}
+    </nav>
   </header>
   {% if messages %}
     <div class="messages">
@@ -22,6 +42,7 @@
   <main class="page">
     {% block content %}{% endblock %}
   </main>
+  <script src="{% static 'tournaments/menu.js' %}"></script>
   {% block scripts %}{% endblock %}
 </body>
 </html>

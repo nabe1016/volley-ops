@@ -189,6 +189,12 @@ def schedule_preview(request, slug):
     )
 
 
+@staff_member_required
+def how_to(request, slug):
+    tournament = get_object_or_404(Tournament, slug=slug)
+    return render(request, "tournaments/how_to.html", {"tournament": tournament})
+
+
 def next_match_for_court(court):
     return (
         court.matches.filter(status__in=[Match.Status.SCHEDULED, Match.Status.READY])

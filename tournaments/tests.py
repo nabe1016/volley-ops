@@ -339,3 +339,26 @@ class TournamentFlowTests(TestCase):
 
         self.assertContains(response, f'<option value="court-{self.court.id}" selected', html=False)
         self.assertContains(response, "Echo")
+
+    def test_header_menu_and_how_to_page_link_management_screens(self):
+        user = get_user_model().objects.create_user(
+            username="staff-howto", password="password", is_staff=True
+        )
+        self.client.force_login(user)
+
+        response = self.client.get(
+            reverse("tournaments:schedule_preview", kwargs={"slug": self.tournament.slug})
+        )
+
+        self.assertContains(response, "data-menu-toggle")
+        self.assertContains(response, reverse("tournaments:manage_settings", kwargs={"slug": self.tournament.slug}))
+        self.assertContains(response, reverse("tournaments:manage_teams", kwargs={"slug": self.tournament.slug}))
+        self.assertContains(response, reverse("tournaments:how_to", kwargs={"slug": self.tournament.slug}))
+
+        response = self.client.get(
+            reverse("tournaments:how_to", kwargs={"slug": self.tournament.slug})
+        )
+
+        self.assertContains(response, "How to")
+        self.assertContains(response, "チームを登録する")
+        self.assertContains(response, "コートQRを共有する")

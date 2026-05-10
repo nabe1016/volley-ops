@@ -1,0 +1,45 @@
+{% extends "tournaments/base.html" %}
+
+{% block title %}How to · {{ tournament.name }}{% endblock %}
+
+{% block content %}
+<section class="stack">
+  <div class="section-heading">
+    <p class="eyebrow">Guide</p>
+    <h1>How to</h1>
+    <div class="link-row">
+      <a class="text-link" href="{% url 'tournaments:manage_settings' tournament.slug %}">大会管理メニュー</a>
+      <a class="text-link" href="{% url 'tournaments:schedule_preview' tournament.slug %}">進行表プレビュー</a>
+      <a class="text-link" href="{% url 'tournaments:manage_matches' tournament.slug %}">試合管理</a>
+    </div>
+  </div>
+
+  <section class="panel howto-grid">
+    <article class="howto-item">
+      <span class="step-badge">1</span>
+      <h2>チームを登録する</h2>
+      <p>チーム一括取込で、改行区切りまたは半角カンマ区切りのテキストを貼り付けます。仮読込で内容と件数を確認してから上書きします。</p>
+    </article>
+    <article class="howto-item">
+      <span class="step-badge">2</span>
+      <h2>大会設定を決める</h2>
+      <p>大会管理メニューで、大会方式、第一試合開始時間、試合時間、試合間隔、昼休憩の有無を設定します。</p>
+    </article>
+    <article class="howto-item">
+      <span class="step-badge">3</span>
+      <h2>進行表を確認する</h2>
+      <p>進行表プレビューで、全コート一括表示またはコート別表示を切り替えます。各チームの試合数表示で進行状況を確認できます。</p>
+    </article>
+    <article class="howto-item">
+      <span class="step-badge">4</span>
+      <h2>コートQRを共有する</h2>
+      <p>試合管理画面のコート固定QRを印刷して各コートに貼ります。試合後にQRを読むと、そのコートの次の入力対象試合が開きます。</p>
+    </article>
+    <article class="howto-item">
+      <span class="step-badge">5</span>
+      <h2>結果を送信する</h2>
+      <p>得点を選択し、審判担当チームを確認して送信します。送信後は順位と進捗画面に反映されます。</p>
+    </article>
+  </section>
+</section>
+{% endblock %}
