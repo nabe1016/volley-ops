@@ -9,8 +9,9 @@ from django.utils import timezone
 from qrcode import make as make_qr
 from qrcode.image.svg import SvgPathImage
 
-from .forms import MatchResultForm, MatchScheduleForm, TeamImportForm
+from .forms import MatchResultForm, MatchScheduleForm, TeamImportForm, TournamentSettingsForm
 from .models import Court, Match, Team, Tournament
+from .scheduling import build_two_league_round_robin_preview
 
 
 def home(request):
@@ -114,9 +115,7 @@ def manage_teams(request, slug):
                 )
                 return redirect("tournaments:manage_teams", slug=tournament.slug)
     else:
-        form = TeamImportForm(
-            initial={"team_text": "\n".join(team.name for team in current_teams)}
-        )
+        form = TeamImportForm()
 
     return render(
         request,
@@ -127,6 +126,46 @@ def manage_teams(request, slug):
             "form": form,
             "preview_teams": preview_teams,
         },
+    )
+
+
+@staff_member_required
+def manage_settings(request, slug):
+    tournament = get_object_or_404(Tournament, slug=slug)
+    if request.method == "POST":
+        form = TournamentSettingsForm(request.POST, instance=tournament)
+        if form.is_valid():
+            form.save()
+            messages.success(request, "大会設定を保存しました。")
+            return redirect("tournaments:manage_settings", slug=tournament.slug)
+    else:
+        form = TournamentSettingsForm(instance=tournament)
+
+    schedule_rows = build_two_league_round_robin_preview(tournament)
+    return render(
+        request,
+        "tournaments/manage_settings.html",
+        {"tournament": tournament, "form": form, "schedule_rows": schedule_rows},
+    )
+
+
+@staff_member_required
+def schedule_preview(request, slug):
+    tournament = get_object_or_404(Tournament, slug=slug)
+    if request.method == "POST":
+        form = TournamentSettingsForm(request.POST, instance=tournament)
+        if form.is_valid():
+            form.save()
+            messages.success(request, "進行表設定を保存しました。")
+            return redirect("tournaments:schedule_preview", slug=tournament.slug)
+    else:
+        form = TournamentSettingsForm(instance=tournament)
+
+    schedule_rows = build_two_league_round_robin_preview(tournament)
+    return render(
+        request,
+        "tournaments/schedule_preview.html",
+        {"tournament": tournament, "form": form, "schedule_rows": schedule_rows},
     )
 
 

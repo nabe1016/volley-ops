@@ -323,6 +323,11 @@ textarea {
   line-height: 1.55;
 }
 
+input:disabled {
+  background: #eef1eb;
+  color: var(--muted);
+}
+
 fieldset {
   margin: 0;
   padding: 12px;
@@ -539,6 +544,60 @@ input[type="checkbox"] {
   font-weight: 800;
 }
 
+.schedule-timeline {
+  display: grid;
+  gap: 12px;
+}
+
+.timeline-row {
+  display: grid;
+  grid-template-columns: 88px minmax(0, 1fr);
+  gap: 14px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.timeline-row:last-child {
+  border-bottom: 0;
+}
+
+.timeline-time {
+  display: grid;
+  align-content: start;
+  gap: 2px;
+}
+
+.timeline-time strong {
+  font-size: 22px;
+}
+
+.timeline-matches {
+  display: grid;
+  gap: 10px;
+}
+
+.timeline-match {
+  display: grid;
+  grid-template-columns: auto minmax(64px, auto) minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #fff;
+}
+
+.timeline-break {
+  display: grid;
+  place-items: center;
+  min-height: 54px;
+  border: 1px solid #f1d49b;
+  border-radius: 8px;
+  background: #fff2da;
+  color: var(--warn);
+  font-weight: 800;
+}
+
 .errorlist {
   margin: 0;
   padding-left: 18px;
@@ -565,6 +624,8 @@ input[type="checkbox"] {
   .form-grid,
   .share-row,
   .qr-share-row,
+  .timeline-row,
+  .timeline-match,
   .list-row {
     grid-template-columns: 1fr;
   }

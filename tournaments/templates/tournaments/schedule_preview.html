@@ -1,0 +1,35 @@
+{% extends "tournaments/base.html" %}
+{% load static %}
+
+{% block title %}進行表プレビュー · {{ tournament.name }}{% endblock %}
+
+{% block content %}
+<section class="stack">
+  <div class="section-heading">
+    <p class="eyebrow">Schedule preview</p>
+    <h1>進行表プレビュー</h1>
+    <div class="link-row">
+      <a class="text-link" href="{% url 'tournaments:manage_settings' tournament.slug %}">大会管理メニュー</a>
+      <a class="text-link" href="{% url 'tournaments:manage_matches' tournament.slug %}">試合管理</a>
+    </div>
+  </div>
+
+  <section class="panel">
+    <div class="panel-title">
+      <h2>進行設定</h2>
+    </div>
+    {% include "tournaments/_settings_form.html" %}
+  </section>
+
+  <section class="panel">
+    <div class="panel-title">
+      <h2>{{ tournament.get_tournament_format_display }}</h2>
+    </div>
+    {% include "tournaments/_schedule_table.html" %}
+  </section>
+</section>
+{% endblock %}
+
+{% block scripts %}
+  <script src="{% static 'tournaments/settings.js' %}"></script>
+{% endblock %}

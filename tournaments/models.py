@@ -1,3 +1,4 @@
+from datetime import time
 from secrets import token_urlsafe
 
 from django.core.exceptions import ValidationError
@@ -11,10 +12,27 @@ def public_token():
 
 
 class Tournament(models.Model):
+    class Format(models.TextChoices):
+        TWO_LEAGUES_FOUR_TEAMS_ROUND_ROBIN = (
+            "two_leagues_four_teams_round_robin",
+            "4チーム 2リーグ方式 4チームの総当たり方式",
+        )
+
     name = models.CharField("大会名", max_length=120)
     slug = models.SlugField("URL識別子", unique=True)
     venue = models.CharField("会場", max_length=120, blank=True)
     starts_at = models.DateTimeField("開始日時")
+    tournament_format = models.CharField(
+        "大会方式",
+        max_length=60,
+        choices=Format.choices,
+        default=Format.TWO_LEAGUES_FOUR_TEAMS_ROUND_ROBIN,
+    )
+    first_match_start_time = models.TimeField("第一試合開始時間", default=time(9, 45))
+    match_duration_minutes = models.PositiveSmallIntegerField("試合時間（分）", default=20)
+    match_interval_minutes = models.PositiveSmallIntegerField("試合間隔（分）", default=5)
+    has_lunch_break = models.BooleanField("昼休憩あり", default=False)
+    lunch_break_minutes = models.PositiveSmallIntegerField("昼休憩時間（分）", default=45)
     is_public = models.BooleanField("参加者向けに公開", default=True)
     created_at = models.DateTimeField(auto_now_add=True)
 

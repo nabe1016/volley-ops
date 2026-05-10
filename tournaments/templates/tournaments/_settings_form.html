@@ -1,0 +1,37 @@
+<form class="form-panel flush" method="post">
+  {% csrf_token %}
+  {{ form.non_field_errors }}
+  <div class="form-grid">
+    <label>
+      <span>{{ form.tournament_format.label }}</span>
+      {{ form.tournament_format }}
+      {{ form.tournament_format.errors }}
+    </label>
+    <label>
+      <span>{{ form.first_match_start_time.label }}</span>
+      {{ form.first_match_start_time }}
+      {{ form.first_match_start_time.errors }}
+    </label>
+    <label>
+      <span>{{ form.match_duration_minutes.label }}</span>
+      {{ form.match_duration_minutes }}
+      {{ form.match_duration_minutes.errors }}
+    </label>
+    <label>
+      <span>{{ form.match_interval_minutes.label }}</span>
+      {{ form.match_interval_minutes }}
+      {{ form.match_interval_minutes.errors }}
+    </label>
+    <fieldset>
+      <legend>{{ form.lunch_break_choice.label }}</legend>
+      {{ form.lunch_break_choice }}
+      {{ form.lunch_break_choice.errors }}
+    </fieldset>
+    <label>
+      <span>{{ form.lunch_break_minutes.label }}</span>
+      {{ form.lunch_break_minutes }}
+      {{ form.lunch_break_minutes.errors }}
+    </label>
+  </div>
+  <button class="primary-button" type="submit">設定を保存</button>
+</form>

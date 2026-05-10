@@ -9,6 +9,8 @@
     <p class="eyebrow">Control desk</p>
     <h1>試合管理</h1>
     <div class="link-row">
+      <a class="text-link" href="{% url 'tournaments:manage_settings' tournament.slug %}">大会管理メニュー</a>
+      <a class="text-link" href="{% url 'tournaments:schedule_preview' tournament.slug %}">進行表プレビュー</a>
       <a class="text-link" href="{{ tournament.get_absolute_url }}">大会進捗に戻る</a>
       <a class="text-link" href="{% url 'tournaments:manage_teams' tournament.slug %}">チーム一括取込</a>
     </div>

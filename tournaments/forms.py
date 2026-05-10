@@ -1,7 +1,7 @@
 from django import forms
 from django.core.exceptions import ValidationError
 
-from .models import Match
+from .models import Match, Tournament
 
 
 class MatchResultForm(forms.Form):
@@ -90,6 +90,56 @@ class MatchScheduleForm(forms.ModelForm):
         return match
 
 
+class TournamentSettingsForm(forms.ModelForm):
+    lunch_break_choice = forms.ChoiceField(
+        label="昼休憩",
+        choices=(("false", "無"), ("true", "有")),
+        widget=forms.RadioSelect,
+    )
+
+    class Meta:
+        model = Tournament
+        fields = (
+            "tournament_format",
+            "first_match_start_time",
+            "match_duration_minutes",
+            "match_interval_minutes",
+            "lunch_break_minutes",
+        )
+        widgets = {
+            "first_match_start_time": forms.TimeInput(attrs={"type": "time"}, format="%H:%M"),
+        }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["first_match_start_time"].input_formats = ["%H:%M"]
+        self.fields["lunch_break_minutes"].required = False
+        self.fields["lunch_break_choice"].initial = "true" if self.instance.has_lunch_break else "false"
+        for field in self.fields.values():
+            field.widget.attrs.setdefault("class", "field-control")
+
+    def clean(self):
+        cleaned = super().clean()
+        if self.errors:
+            return cleaned
+        if cleaned["match_duration_minutes"] < 1:
+            raise ValidationError("試合時間は1分以上で入力してください。")
+        if cleaned["match_interval_minutes"] < 0:
+            raise ValidationError("試合間隔は0分以上で入力してください。")
+        if cleaned["lunch_break_minutes"] is None:
+            cleaned["lunch_break_minutes"] = self.instance.lunch_break_minutes or 45
+        if cleaned["lunch_break_minutes"] < 0:
+            raise ValidationError("昼休憩時間は0分以上で入力してください。")
+        return cleaned
+
+    def save(self, commit=True):
+        tournament = super().save(commit=False)
+        tournament.has_lunch_break = self.cleaned_data["lunch_break_choice"] == "true"
+        if commit:
+            tournament.save()
+        return tournament
+
+
 class TeamImportForm(forms.Form):
     DELIMITER_NEWLINE = "newline"
     DELIMITER_COMMA = "comma"
@@ -103,7 +153,7 @@ class TeamImportForm(forms.Form):
         widget=forms.Textarea(
             attrs={
                 "rows": 12,
-                "placeholder": "Casual Rabbits\nままかり\nRespect\nCHAPS",
+                "placeholder": "※ チーム名を改行区切りか、カンマ区切りで入力して、区切り形式を選択後に『仮読込開始』を選択してください。",
             }
         ),
     )

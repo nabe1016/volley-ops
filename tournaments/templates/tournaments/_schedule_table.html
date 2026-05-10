@@ -1,0 +1,30 @@
+{% if schedule_rows %}
+  <div class="schedule-timeline">
+    {% for row in schedule_rows %}
+      <article class="timeline-row">
+        <div class="timeline-time">
+          <strong>{{ row.starts_at|date:"H:i" }}</strong>
+          <small>{{ row.ends_at|date:"H:i" }}まで</small>
+        </div>
+        {% if row.is_break %}
+          <div class="timeline-break">昼休憩</div>
+        {% else %}
+          <div class="timeline-matches">
+            {% for match in row.matches %}
+              <div class="timeline-match">
+                <span class="pill">{{ match.league }}</span>
+                <strong>{{ match.court.name }}</strong>
+                <span>{{ match.team_a.name }} vs {{ match.team_b.name }}</span>
+              </div>
+            {% endfor %}
+          </div>
+        {% endif %}
+      </article>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="empty-state">
+    <h2>進行表を表示する準備が足りません</h2>
+    <p>この方式では、8チームと2コートが登録されると仮の進行表を表示できます。</p>
+  </div>
+{% endif %}

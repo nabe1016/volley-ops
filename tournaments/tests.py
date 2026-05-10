@@ -227,6 +227,10 @@ class TournamentFlowTests(TestCase):
         self.assertContains(response, "合計 4 チーム")
         self.assertContains(response, "Casual Rabbits")
         self.assertContains(response, "data-clear-team-text")
+        self.assertContains(
+            response,
+            "※ チーム名を改行区切りか、カンマ区切りで入力して、区切り形式を選択後に『仮読込開始』を選択してください。",
+        )
         self.assertContains(response, "こちらのチーム情報を読み込んでデータに上書きします")
 
     def test_staff_can_apply_comma_team_import_and_clear_matches(self):
@@ -272,3 +276,51 @@ class TournamentFlowTests(TestCase):
         )
 
         self.assertContains(response, "重複しているチーム名があります")
+
+    def test_staff_can_update_tournament_settings(self):
+        user = get_user_model().objects.create_user(
+            username="staff-settings", password="password", is_staff=True
+        )
+        self.client.force_login(user)
+
+        response = self.client.post(
+            reverse("tournaments:manage_settings", kwargs={"slug": self.tournament.slug}),
+            {
+                "tournament_format": Tournament.Format.TWO_LEAGUES_FOUR_TEAMS_ROUND_ROBIN,
+                "first_match_start_time": "09:45",
+                "match_duration_minutes": "20",
+                "match_interval_minutes": "5",
+                "lunch_break_choice": "true",
+                "lunch_break_minutes": "45",
+            },
+        )
+
+        self.assertRedirects(
+            response, reverse("tournaments:manage_settings", kwargs={"slug": self.tournament.slug})
+        )
+        self.tournament.refresh_from_db()
+        self.assertEqual(self.tournament.first_match_start_time.strftime("%H:%M"), "09:45")
+        self.assertEqual(self.tournament.match_duration_minutes, 20)
+        self.assertEqual(self.tournament.match_interval_minutes, 5)
+        self.assertTrue(self.tournament.has_lunch_break)
+        self.assertEqual(self.tournament.lunch_break_minutes, 45)
+
+    def test_schedule_preview_uses_registered_teams_and_settings(self):
+        user = get_user_model().objects.create_user(
+            username="staff-schedule", password="password", is_staff=True
+        )
+        self.client.force_login(user)
+        Court.objects.create(tournament=self.tournament, name="Bコート", order=2)
+        for seed, name in enumerate(["Delta", "Echo", "Foxtrot", "Green", "Harbor"], start=4):
+            Team.objects.create(tournament=self.tournament, name=name, seed=seed)
+
+        response = self.client.get(
+            reverse("tournaments:schedule_preview", kwargs={"slug": self.tournament.slug})
+        )
+
+        self.assertContains(response, "4チーム 2リーグ方式 4チームの総当たり方式")
+        self.assertContains(response, "09:45")
+        self.assertContains(response, "10:10")
+        self.assertContains(response, "10:35")
+        self.assertContains(response, "Alpha vs Bravo")
+        self.assertContains(response, "Echo vs Foxtrot")
