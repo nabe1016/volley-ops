@@ -260,6 +260,15 @@ th {
   gap: 14px;
 }
 
+.link-row,
+.action-row,
+.modal-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
 .score-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -296,7 +305,8 @@ label {
 select,
 input[type="text"],
 input[type="number"],
-input[type="datetime-local"] {
+input[type="datetime-local"],
+textarea {
   width: 100%;
   min-height: 48px;
   padding: 10px 12px;
@@ -305,6 +315,12 @@ input[type="datetime-local"] {
   background: #fff;
   color: var(--ink);
   font: inherit;
+}
+
+textarea {
+  min-height: 260px;
+  resize: vertical;
+  line-height: 1.55;
 }
 
 fieldset {
@@ -467,6 +483,60 @@ input[type="checkbox"] {
 
 .qr-info small {
   overflow-wrap: anywhere;
+}
+
+.team-chip-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.team-chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 34px;
+  padding: 6px 10px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: #fff;
+  font-weight: 700;
+}
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: grid;
+  place-items: center;
+  padding: 18px;
+  background: rgba(23, 33, 27, 0.48);
+}
+
+.confirm-modal {
+  display: grid;
+  gap: 14px;
+  width: min(560px, 100%);
+  max-height: min(720px, 92vh);
+  overflow: auto;
+  padding: 18px;
+  border-radius: 8px;
+  background: var(--panel);
+  box-shadow: 0 20px 60px rgba(23, 33, 27, 0.22);
+}
+
+.preview-team-list {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding-left: 24px;
+}
+
+.warning-text {
+  padding: 12px;
+  border-radius: 8px;
+  background: #fff2da;
+  color: var(--warn);
+  font-weight: 800;
 }
 
 .errorlist {

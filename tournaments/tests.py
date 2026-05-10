@@ -207,3 +207,68 @@ class TournamentFlowTests(TestCase):
 
         self.assertEqual(response["Content-Type"], "image/svg+xml")
         self.assertContains(response, "<svg", status_code=200)
+
+    def test_staff_can_preview_newline_team_import(self):
+        user = get_user_model().objects.create_user(
+            username="staff-team-preview", password="password", is_staff=True
+        )
+        self.client.force_login(user)
+
+        response = self.client.post(
+            reverse("tournaments:manage_teams", kwargs={"slug": self.tournament.slug}),
+            {
+                "team_text": "Casual Rabbits\nままかり\nRespect\nCHAPS",
+                "delimiter": "newline",
+                "action": "preview",
+            },
+        )
+
+        self.assertContains(response, "仮読込結果")
+        self.assertContains(response, "合計 4 チーム")
+        self.assertContains(response, "Casual Rabbits")
+        self.assertContains(response, "data-clear-team-text")
+        self.assertContains(response, "こちらのチーム情報を読み込んでデータに上書きします")
+
+    def test_staff_can_apply_comma_team_import_and_clear_matches(self):
+        user = get_user_model().objects.create_user(
+            username="staff-team-apply", password="password", is_staff=True
+        )
+        self.client.force_login(user)
+
+        response = self.client.post(
+            reverse("tournaments:manage_teams", kwargs={"slug": self.tournament.slug}),
+            {
+                "team_text": "Casual Rabbits,ままかり,Respect,CHAPS,NikuziU",
+                "delimiter": "comma",
+                "action": "apply",
+            },
+        )
+
+        self.assertRedirects(
+            response, reverse("tournaments:manage_teams", kwargs={"slug": self.tournament.slug})
+        )
+        self.assertEqual(list(self.tournament.teams.values_list("name", flat=True)), [
+            "Casual Rabbits",
+            "ままかり",
+            "Respect",
+            "CHAPS",
+            "NikuziU",
+        ])
+        self.assertFalse(self.tournament.matches.exists())
+
+    def test_team_import_rejects_duplicate_names(self):
+        user = get_user_model().objects.create_user(
+            username="staff-team-duplicate", password="password", is_staff=True
+        )
+        self.client.force_login(user)
+
+        response = self.client.post(
+            reverse("tournaments:manage_teams", kwargs={"slug": self.tournament.slug}),
+            {
+                "team_text": "Respect\nRespect",
+                "delimiter": "newline",
+                "action": "preview",
+            },
+        )
+
+        self.assertContains(response, "重複しているチーム名があります")

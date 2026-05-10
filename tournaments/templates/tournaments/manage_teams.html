@@ -1,0 +1,81 @@
+{% extends "tournaments/base.html" %}
+{% load static %}
+
+{% block title %}チーム一括取込 · {{ tournament.name }}{% endblock %}
+
+{% block content %}
+<section class="stack">
+  <div class="section-heading">
+    <p class="eyebrow">Control desk</p>
+    <h1>チーム一括取込</h1>
+    <div class="link-row">
+      <a class="text-link" href="{% url 'tournaments:manage_matches' tournament.slug %}">試合管理に戻る</a>
+      <a class="text-link" href="{{ tournament.get_absolute_url }}">大会進捗を見る</a>
+    </div>
+  </div>
+
+  <section class="panel">
+    <div class="panel-title">
+      <h2>取り込みテキスト</h2>
+    </div>
+    <form class="form-panel flush" method="post">
+      {% csrf_token %}
+      {{ form.non_field_errors }}
+      <label>
+        <span>{{ form.team_text.label }}</span>
+        {{ form.team_text }}
+        {{ form.team_text.errors }}
+      </label>
+      <fieldset>
+        <legend>{{ form.delimiter.label }}</legend>
+        {{ form.delimiter }}
+        {{ form.delimiter.errors }}
+      </fieldset>
+      <div class="action-row">
+        <button class="primary-button" type="submit" name="action" value="preview">仮読込開始</button>
+        <button class="secondary-button" type="button" data-clear-team-text>クリア</button>
+      </div>
+    </form>
+  </section>
+
+  <section class="panel">
+    <div class="panel-title">
+      <h2>現在の登録チーム</h2>
+      <span class="pill">{{ current_teams.count }}チーム</span>
+    </div>
+    <div class="team-chip-list">
+      {% for team in current_teams %}
+        <span class="team-chip">{{ team.seed }}. {{ team.name }}</span>
+      {% empty %}
+        <p class="muted">チームがまだ登録されていません。</p>
+      {% endfor %}
+    </div>
+  </section>
+</section>
+
+{% if preview_teams %}
+  <div class="modal-backdrop" role="presentation">
+    <section class="confirm-modal" role="dialog" aria-modal="true" aria-labelledby="team-preview-title">
+      <h2 id="team-preview-title">仮読込結果</h2>
+      <p class="muted">合計 {{ preview_teams|length }} チーム</p>
+      <ol class="preview-team-list">
+        {% for team in preview_teams %}
+          <li>{{ team }}</li>
+        {% endfor %}
+      </ol>
+      <p class="warning-text">こちらのチーム情報を読み込んでデータに上書きしますがよろしいですか？既存の試合順はクリアされます。</p>
+      <form class="modal-actions" method="post">
+        {% csrf_token %}
+        <input type="hidden" name="team_text" value="{{ form.cleaned_data.team_text }}">
+        <input type="hidden" name="delimiter" value="{{ form.cleaned_data.delimiter }}">
+        <button class="primary-button" type="submit" name="action" value="apply">上書きする</button>
+        <a class="secondary-button" href="{% url 'tournaments:manage_teams' tournament.slug %}">戻る</a>
+      </form>
+    </section>
+  </div>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+  <script src="{% static 'tournaments/team_import.js' %}"></script>
+{% endblock %}

@@ -88,3 +88,59 @@ class MatchScheduleForm(forms.ModelForm):
             match.save()
             self.save_m2m()
         return match
+
+
+class TeamImportForm(forms.Form):
+    DELIMITER_NEWLINE = "newline"
+    DELIMITER_COMMA = "comma"
+    DELIMITER_CHOICES = (
+        (DELIMITER_NEWLINE, "改行区切り"),
+        (DELIMITER_COMMA, "半角カンマ(,)区切り"),
+    )
+
+    team_text = forms.CharField(
+        label="チーム名",
+        widget=forms.Textarea(
+            attrs={
+                "rows": 12,
+                "placeholder": "Casual Rabbits\nままかり\nRespect\nCHAPS",
+            }
+        ),
+    )
+    delimiter = forms.ChoiceField(
+        label="区切り形式",
+        choices=DELIMITER_CHOICES,
+        initial=DELIMITER_NEWLINE,
+        widget=forms.RadioSelect,
+    )
+
+    def clean_team_text(self):
+        text = self.cleaned_data["team_text"].strip()
+        if not text:
+            raise ValidationError("チーム名を入力してください。")
+        return text
+
+    def clean(self):
+        cleaned = super().clean()
+        if self.errors:
+            return cleaned
+
+        delimiter = cleaned["delimiter"]
+        raw_text = cleaned["team_text"]
+        if delimiter == self.DELIMITER_COMMA:
+            candidates = raw_text.split(",")
+        else:
+            candidates = raw_text.splitlines()
+
+        teams = [name.strip() for name in candidates if name.strip()]
+        if not teams:
+            raise ValidationError("読み込めるチーム名がありません。")
+        if len(teams) > 24:
+            raise ValidationError("登録できるチームは最大24チームです。")
+
+        duplicates = sorted({name for name in teams if teams.count(name) > 1})
+        if duplicates:
+            raise ValidationError(f"重複しているチーム名があります: {', '.join(duplicates)}")
+
+        cleaned["teams"] = teams
+        return cleaned

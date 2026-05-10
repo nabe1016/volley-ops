@@ -9,7 +9,7 @@ from django.utils import timezone
 from qrcode import make as make_qr
 from qrcode.image.svg import SvgPathImage
 
-from .forms import MatchResultForm, MatchScheduleForm
+from .forms import MatchResultForm, MatchScheduleForm, TeamImportForm
 from .models import Court, Match, Team, Tournament
 
 
@@ -86,6 +86,47 @@ def manage_matches(request, slug):
         request,
         "tournaments/manage_matches.html",
         {"tournament": tournament, "matches": matches, "form": form},
+    )
+
+
+@staff_member_required
+def manage_teams(request, slug):
+    tournament = get_object_or_404(Tournament, slug=slug)
+    current_teams = tournament.teams.all()
+    preview_teams = None
+
+    if request.method == "POST":
+        form = TeamImportForm(request.POST)
+        if form.is_valid():
+            preview_teams = form.cleaned_data["teams"]
+            if request.POST.get("action") == "apply":
+                tournament.matches.all().delete()
+                tournament.teams.all().delete()
+                Team.objects.bulk_create(
+                    [
+                        Team(tournament=tournament, name=name, seed=index)
+                        for index, name in enumerate(preview_teams, start=1)
+                    ]
+                )
+                messages.success(
+                    request,
+                    f"{len(preview_teams)}チームを取り込み、既存の試合順をクリアしました。",
+                )
+                return redirect("tournaments:manage_teams", slug=tournament.slug)
+    else:
+        form = TeamImportForm(
+            initial={"team_text": "\n".join(team.name for team in current_teams)}
+        )
+
+    return render(
+        request,
+        "tournaments/manage_teams.html",
+        {
+            "tournament": tournament,
+            "current_teams": current_teams,
+            "form": form,
+            "preview_teams": preview_teams,
+        },
     )
 
 
