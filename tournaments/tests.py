@@ -1,6 +1,7 @@
 from datetime import timedelta
 
 from django.core.exceptions import ValidationError
+from django.contrib.auth import get_user_model
 from django.test import TestCase
 from django.urls import reverse
 from django.utils import timezone
@@ -81,3 +82,52 @@ class TournamentFlowTests(TestCase):
         self.assertContains(response, "審判担当")
         self.assertContains(response, "Alpha")
         self.assertContains(response, "Bravo")
+
+    def test_staff_can_add_match_from_manage_screen(self):
+        user = get_user_model().objects.create_user(
+            username="staff", password="password", is_staff=True
+        )
+        self.client.force_login(user)
+        starts_at = timezone.now() + timedelta(hours=2)
+
+        response = self.client.post(
+            reverse("tournaments:manage_matches", kwargs={"slug": self.tournament.slug}),
+            {
+                "court": str(self.court.id),
+                "match_no": "2",
+                "starts_at": starts_at.strftime("%Y-%m-%dT%H:%M"),
+                "result_entry_opens_at": (starts_at + timedelta(minutes=15)).strftime(
+                    "%Y-%m-%dT%H:%M"
+                ),
+                "team_a": str(self.team_b.id),
+                "team_b": str(self.referee.id),
+                "referee_team": str(self.team_a.id),
+            },
+        )
+
+        self.assertRedirects(
+            response, reverse("tournaments:manage_matches", kwargs={"slug": self.tournament.slug})
+        )
+        self.assertTrue(
+            Match.objects.filter(
+                tournament=self.tournament,
+                court=self.court,
+                match_no=2,
+                team_a=self.team_b,
+                team_b=self.referee,
+            ).exists()
+        )
+
+    def test_manage_screen_shows_copyable_share_urls(self):
+        user = get_user_model().objects.create_user(
+            username="staff-links", password="password", is_staff=True
+        )
+        self.client.force_login(user)
+
+        response = self.client.get(
+            reverse("tournaments:manage_matches", kwargs={"slug": self.tournament.slug})
+        )
+
+        self.assertContains(response, f"http://testserver/score/{self.match.entry_token}/")
+        self.assertContains(response, "チーム共有URL")
+        self.assertContains(response, f"http://testserver{self.team_a.public_url()}")

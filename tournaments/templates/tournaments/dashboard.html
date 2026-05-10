@@ -7,6 +7,9 @@
   <div class="section-heading">
     <p class="eyebrow">{{ tournament.starts_at|date:"Y/m/d H:i" }}{% if tournament.venue %} · {{ tournament.venue }}{% endif %}</p>
     <h1>{{ tournament.name }}</h1>
+    {% if request.user.is_staff %}
+      <a class="text-link" href="{% url 'tournaments:manage_matches' tournament.slug %}">本部用の試合管理を開く</a>
+    {% endif %}
   </div>
 
   <section class="panel">

@@ -1,8 +1,13 @@
+from datetime import timedelta
+
 from django.contrib import messages
+from django.contrib.admin.views.decorators import staff_member_required
+from django.db.models import Max
 from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
+from django.utils import timezone
 
-from .forms import MatchResultForm
+from .forms import MatchResultForm, MatchScheduleForm
 from .models import Match, Team, Tournament
 
 
@@ -44,6 +49,41 @@ def team_progress(request, slug, token):
         request,
         "tournaments/team_progress.html",
         {"tournament": tournament, "team": team, "matches": matches},
+    )
+
+
+@staff_member_required
+def manage_matches(request, slug):
+    tournament = get_object_or_404(Tournament, slug=slug)
+    matches = tournament.matches.select_related(
+        "court", "team_a", "team_b", "referee_team", "winner"
+    )
+
+    if request.method == "POST":
+        form = MatchScheduleForm(request.POST, tournament=tournament)
+        if form.is_valid():
+            match = form.save()
+            messages.success(request, f"{match.court.name} 第{match.match_no}試合を追加しました。")
+            return redirect("tournaments:manage_matches", slug=tournament.slug)
+    else:
+        latest_match = matches.order_by("-starts_at").first()
+        default_starts_at = (
+            latest_match.starts_at + timedelta(minutes=20)
+            if latest_match
+            else max(tournament.starts_at, timezone.now())
+        )
+        initial = {
+            "court": tournament.courts.first(),
+            "match_no": (matches.aggregate(max_no=Max("match_no"))["max_no"] or 0) + 1,
+            "starts_at": default_starts_at,
+            "result_entry_opens_at": default_starts_at + timedelta(minutes=15),
+        }
+        form = MatchScheduleForm(tournament=tournament, initial=initial)
+
+    return render(
+        request,
+        "tournaments/manage_matches.html",
+        {"tournament": tournament, "matches": matches, "form": form},
     )
 
 
