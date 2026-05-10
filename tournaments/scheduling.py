@@ -8,7 +8,7 @@ ROUND_ROBIN_PAIRINGS = (
 )
 
 
-def build_two_league_round_robin_preview(tournament, *, court_filter_id=None):
+def build_two_league_round_robin_preview(tournament):
     teams = list(tournament.teams.all())
     courts = list(tournament.courts.all()[:2])
     if len(teams) < 8 or len(courts) < 2:
@@ -27,7 +27,7 @@ def build_two_league_round_robin_preview(tournament, *, court_filter_id=None):
     slot_number = 1
     lunch_offset = timedelta()
     for round_index, pairings in enumerate(ROUND_ROBIN_PAIRINGS, start=1):
-        for pairing_index, (left_index, right_index) in enumerate(pairings, start=1):
+        for left_index, right_index in pairings:
             starts_at = match_starts_at + slot_delta * (slot_number - 1) + lunch_offset
             ends_at = starts_at + timedelta(minutes=tournament.match_duration_minutes)
             match_candidates = [
@@ -47,19 +47,20 @@ def build_two_league_round_robin_preview(tournament, *, court_filter_id=None):
             for match in match_candidates:
                 team_played_counts[match["team_a"].id] += 1
                 team_played_counts[match["team_b"].id] += 1
-                match["team_a_label"] = (
-                    f"{match['team_a'].name}"
-                    f"({team_played_counts[match['team_a'].id]}/{team_total_matches[match['team_a'].id]})"
-                )
-                match["team_b_label"] = (
-                    f"{match['team_b'].name}"
-                    f"({team_played_counts[match['team_b'].id]}/{team_total_matches[match['team_b'].id]})"
+
+                match["team_a_label"] = match["team_a"].name
+                match["team_a_current"] = team_played_counts[match["team_a"].id]
+                match["team_a_total"] = team_total_matches[match["team_a"].id]
+                match["team_a_count_state"] = count_state(
+                    match["team_a_current"], match["team_a_total"]
                 )
 
-            if court_filter_id:
-                match_candidates = [
-                    match for match in match_candidates if match["court"].id == court_filter_id
-                ]
+                match["team_b_label"] = match["team_b"].name
+                match["team_b_current"] = team_played_counts[match["team_b"].id]
+                match["team_b_total"] = team_total_matches[match["team_b"].id]
+                match["team_b_count_state"] = count_state(
+                    match["team_b_current"], match["team_b_total"]
+                )
 
             rows.append(
                 {
@@ -90,3 +91,11 @@ def build_two_league_round_robin_preview(tournament, *, court_filter_id=None):
             slot_number += 1
 
     return rows
+
+
+def count_state(current, total):
+    if current > total:
+        return "over"
+    if current == total:
+        return "complete"
+    return "progress"

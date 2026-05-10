@@ -15,6 +15,10 @@
   box-sizing: border-box;
 }
 
+[hidden] {
+  display: none !important;
+}
+
 body {
   margin: 0;
   background: var(--bg);
@@ -599,9 +603,36 @@ input[type="checkbox"] {
   background: #fff;
 }
 
-.timeline-match > span:last-child {
+.timeline-match > .team-pair {
   overflow-wrap: anywhere;
   font-weight: 700;
+}
+
+.team-pair {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px;
+}
+
+.versus {
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.match-count {
+  margin-left: 2px;
+  color: var(--muted);
+  font-weight: 800;
+}
+
+.match-count.complete {
+  color: #41cd4b;
+}
+
+.match-count.over {
+  color: #ff0000;
 }
 
 .timeline-break {

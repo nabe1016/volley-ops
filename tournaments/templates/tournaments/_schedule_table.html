@@ -1,7 +1,7 @@
 {% if schedule_rows %}
   <div class="schedule-timeline">
     {% for row in schedule_rows %}
-      <article class="timeline-row">
+      <article class="timeline-row"{% if not row.is_break %} data-schedule-row{% endif %}>
         <div class="timeline-time">
           <span>{{ row.match_label }}</span>
           <strong>{{ row.starts_at|date:"H:i" }}</strong>
@@ -12,10 +12,14 @@
         {% else %}
           <div class="timeline-matches">
             {% for match in row.matches %}
-              <div class="timeline-match">
+              <div class="timeline-match" data-court-id="{{ match.court.id }}">
                 <span class="pill">{{ match.league }}</span>
                 <strong>{{ match.court.name }}</strong>
-                <span>{{ match.team_a_label }} vs {{ match.team_b_label }}</span>
+                <span class="team-pair">
+                  <span>{{ match.team_a_label }}<span class="match-count {{ match.team_a_count_state }}">({{ match.team_a_current }}/{{ match.team_a_total }})</span></span>
+                  <span class="versus">vs</span>
+                  <span>{{ match.team_b_label }}<span class="match-count {{ match.team_b_count_state }}">({{ match.team_b_current }}/{{ match.team_b_total }})</span></span>
+                </span>
               </div>
             {% endfor %}
           </div>

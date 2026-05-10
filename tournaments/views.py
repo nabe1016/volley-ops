@@ -142,16 +142,10 @@ def schedule_display_context(tournament, request):
     if selected_display not in valid_values:
         selected_display = "all"
 
-    court_filter_id = None
-    if selected_display.startswith("court-"):
-        court_filter_id = int(selected_display.removeprefix("court-"))
-
     return {
         "display_options": display_options,
         "selected_display": selected_display,
-        "schedule_rows": build_two_league_round_robin_preview(
-            tournament, court_filter_id=court_filter_id
-        ),
+        "schedule_rows": build_two_league_round_robin_preview(tournament),
     }
 
 

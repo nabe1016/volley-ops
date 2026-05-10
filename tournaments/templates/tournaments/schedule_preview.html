@@ -27,7 +27,7 @@
       <form class="display-form" method="get">
         <label>
           <span>表示形式</span>
-          <select name="display" onchange="this.form.submit()">
+          <select name="display" data-schedule-display>
             {% for option in display_options %}
               <option value="{{ option.value }}"{% if option.value == selected_display %} selected{% endif %}>{{ option.label }}</option>
             {% endfor %}
@@ -42,4 +42,5 @@
 
 {% block scripts %}
   <script src="{% static 'tournaments/settings.js' %}"></script>
+  <script src="{% static 'tournaments/schedule_display.js' %}"></script>
 {% endblock %}
