@@ -1,0 +1,35 @@
+{% extends "tournaments/base.html" %}
+
+{% block title %}送信確認{% endblock %}
+
+{% block content %}
+<section class="stack narrow">
+  <div class="section-heading">
+    <p class="eyebrow">{{ match.tournament.name }} · {{ match.court.name }} 第{{ match.match_no }}試合</p>
+    <h1>送信内容を確認</h1>
+  </div>
+
+  <div class="match-card">
+    <div class="result-summary">
+      <span>{{ match.team_a.name }}</span>
+      <strong>{{ form.cleaned_data.team_a_score }} - {{ form.cleaned_data.team_b_score }}</strong>
+      <span>{{ match.team_b.name }}</span>
+    </div>
+    <p class="winner-line">{{ form.cleaned_data.winner.name }} 勝利</p>
+    <p class="muted">送信者: {{ match.referee_team.name|default:"審判担当" }} チーム</p>
+  </div>
+
+  <form class="form-panel" method="post">
+    {% csrf_token %}
+    <input type="hidden" name="team_a_score" value="{{ form.cleaned_data.team_a_score }}">
+    <input type="hidden" name="team_b_score" value="{{ form.cleaned_data.team_b_score }}">
+    <input type="hidden" name="referee_confirmed" value="on">
+    <button class="primary-button" type="submit" name="action" value="submit">この内容で送信</button>
+    {% if source == "court" %}
+      <a class="secondary-button" href="{{ match.court.public_url }}">戻る</a>
+    {% else %}
+      <a class="secondary-button" href="{% url 'tournaments:submit_result' match.entry_token %}">戻る</a>
+    {% endif %}
+  </form>
+</section>
+{% endblock %}

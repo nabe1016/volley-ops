@@ -266,6 +266,27 @@ th {
   gap: 12px;
 }
 
+.score-board-input {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: end;
+  gap: 12px;
+}
+
+.score-roller {
+  min-height: 68px;
+  text-align: center;
+  font-size: 28px;
+  font-weight: 800;
+}
+
+.score-separator {
+  padding-bottom: 16px;
+  color: var(--muted);
+  font-size: 24px;
+  font-weight: 800;
+}
+
 label {
   display: grid;
   gap: 8px;
@@ -331,6 +352,43 @@ input[type="checkbox"] {
   font-weight: 800;
 }
 
+.secondary-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #fff;
+  color: var(--accent-strong);
+  font-weight: 800;
+}
+
+.result-summary {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+  text-align: center;
+}
+
+.result-summary span {
+  overflow-wrap: anywhere;
+  font-weight: 800;
+}
+
+.result-summary strong {
+  font-size: 28px;
+}
+
+.winner-line {
+  margin-top: 12px;
+  color: var(--accent-strong);
+  font-size: 18px;
+  font-weight: 800;
+  text-align: center;
+}
+
 .text-link {
   color: var(--accent-strong);
   font-weight: 800;
@@ -379,6 +437,38 @@ input[type="checkbox"] {
   border-bottom: 0;
 }
 
+.qr-share-row {
+  display: grid;
+  grid-template-columns: 92px minmax(0, 1fr);
+  align-items: center;
+  gap: 14px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.qr-share-row:last-child {
+  border-bottom: 0;
+}
+
+.qr-image {
+  width: 92px;
+  height: 92px;
+  padding: 6px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #fff;
+}
+
+.qr-info {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+
+.qr-info small {
+  overflow-wrap: anywhere;
+}
+
 .errorlist {
   margin: 0;
   padding-left: 18px;
@@ -400,8 +490,11 @@ input[type="checkbox"] {
   }
 
   .score-grid,
+  .score-board-input,
+  .result-summary,
   .form-grid,
   .share-row,
+  .qr-share-row,
   .list-row {
     grid-template-columns: 1fr;
   }

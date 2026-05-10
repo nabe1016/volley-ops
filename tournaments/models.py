@@ -99,6 +99,7 @@ class Court(models.Model):
     )
     name = models.CharField("コート名", max_length=40)
     order = models.PositiveSmallIntegerField("表示順", default=1)
+    public_token = models.SlugField("コート別URLトークン", default=public_token, unique=True)
 
     class Meta:
         ordering = ["order", "name"]
@@ -108,6 +109,9 @@ class Court(models.Model):
 
     def __str__(self):
         return self.name
+
+    def public_url(self):
+        return reverse("tournaments:court_result_entry", kwargs={"token": self.public_token})
 
 
 class Match(models.Model):
@@ -174,12 +178,24 @@ class Match(models.Model):
             raise ValidationError("同じチーム同士の試合は登録できません。")
         if self.winner_id and self.winner_id not in {self.team_a_id, self.team_b_id}:
             raise ValidationError("勝利チームは対戦チームから選択してください。")
+        if self.team_a_score is not None and self.team_b_score is not None:
+            self.validate_set_score(self.team_a_score, self.team_b_score)
+
+    @staticmethod
+    def validate_set_score(team_a_score, team_b_score):
+        if team_a_score == team_b_score:
+            raise ValidationError("同点では送信できません。")
+        winner_score = max(team_a_score, team_b_score)
+        loser_score = min(team_a_score, team_b_score)
+        if winner_score < 25:
+            raise ValidationError("25点以上で勝利になります。")
+        if winner_score - loser_score < 2:
+            raise ValidationError("デュース時は2点差が必要です。")
 
     def record_result(self, *, team_a_score, team_b_score, winner, submitted_by):
         if winner not in {self.team_a, self.team_b}:
             raise ValidationError("勝利チームは対戦チームから選択してください。")
-        if team_a_score == team_b_score:
-            raise ValidationError("同点では送信できません。")
+        self.validate_set_score(team_a_score, team_b_score)
         if winner == self.team_a and team_a_score <= team_b_score:
             raise ValidationError("勝利チームと得点が一致していません。")
         if winner == self.team_b and team_b_score <= team_a_score:

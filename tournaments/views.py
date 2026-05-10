@@ -3,12 +3,14 @@ from datetime import timedelta
 from django.contrib import messages
 from django.contrib.admin.views.decorators import staff_member_required
 from django.db.models import Max
-from django.http import Http404
+from django.http import Http404, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
+from qrcode import make as make_qr
+from qrcode.image.svg import SvgPathImage
 
 from .forms import MatchResultForm, MatchScheduleForm
-from .models import Match, Team, Tournament
+from .models import Court, Match, Team, Tournament
 
 
 def home(request):
@@ -87,11 +89,47 @@ def manage_matches(request, slug):
     )
 
 
+def next_match_for_court(court):
+    return (
+        court.matches.filter(status__in=[Match.Status.SCHEDULED, Match.Status.READY])
+        .select_related("tournament", "court", "team_a", "team_b", "referee_team")
+        .order_by("starts_at", "match_no")
+        .first()
+    )
+
+
+def court_result_entry(request, token):
+    court = get_object_or_404(
+        Court.objects.select_related("tournament"),
+        public_token=token,
+        tournament__is_public=True,
+    )
+    match = next_match_for_court(court)
+    if not match:
+        return render(request, "tournaments/court_no_match.html", {"court": court})
+    return handle_result_entry(request, match, source="court")
+
+
+def court_qr(request, token):
+    court = get_object_or_404(
+        Court.objects.select_related("tournament"),
+        public_token=token,
+        tournament__is_public=True,
+    )
+    target_url = request.build_absolute_uri(court.public_url())
+    image = make_qr(target_url, image_factory=SvgPathImage)
+    return HttpResponse(image.to_string(), content_type="image/svg+xml")
+
+
 def submit_result(request, token):
     match = get_object_or_404(
-        Match.objects.select_related("tournament", "court", "team_a", "team_b", "winner"),
+        Match.objects.select_related("tournament", "court", "team_a", "team_b", "referee_team", "winner"),
         entry_token=token,
     )
+    return handle_result_entry(request, match, source="match")
+
+
+def handle_result_entry(request, match, source):
     if not match.tournament.is_public:
         raise Http404
 
@@ -104,15 +142,28 @@ def submit_result(request, token):
     if request.method == "POST":
         form = MatchResultForm(request.POST, match=match)
         if form.is_valid():
+            if request.POST.get("action") == "preview":
+                return render(
+                    request,
+                    "tournaments/confirm_result.html",
+                    {"match": match, "form": form, "source": source},
+                )
+            submitted_by = match.referee_team.name if match.referee_team else "審判担当"
             match.record_result(
                 team_a_score=form.cleaned_data["team_a_score"],
                 team_b_score=form.cleaned_data["team_b_score"],
                 winner=form.cleaned_data["winner"],
-                submitted_by=form.cleaned_data["submitted_by"],
+                submitted_by=submitted_by,
             )
             messages.success(request, "試合結果を送信しました。")
+            if source == "court":
+                return redirect(match.court.public_url())
             return redirect(match.tournament.get_absolute_url())
     else:
         form = MatchResultForm(match=match)
 
-    return render(request, "tournaments/submit_result.html", {"match": match, "form": form})
+    return render(
+        request,
+        "tournaments/submit_result.html",
+        {"match": match, "form": form, "source": source},
+    )

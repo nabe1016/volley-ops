@@ -6,7 +6,7 @@
 <section class="stack narrow">
   <div class="section-heading">
     <p class="eyebrow">{{ match.tournament.name }} · {{ match.court.name }} 第{{ match.match_no }}試合</p>
-    <h1>試合結果入力</h1>
+    <h1>この試合の結果ですか？</h1>
   </div>
 
   <div class="match-card">
@@ -21,29 +21,22 @@
   <form class="form-panel" method="post">
     {% csrf_token %}
     {{ form.non_field_errors }}
-    <div class="score-grid">
+    <div class="score-board-input">
       <label>
         <span>{{ form.team_a_score.label }}</span>
         {{ form.team_a_score }}
       </label>
+      <span class="score-separator">-</span>
       <label>
         <span>{{ form.team_b_score.label }}</span>
         {{ form.team_b_score }}
       </label>
     </div>
-    <fieldset>
-      <legend>勝利チーム</legend>
-      {{ form.winner }}
-    </fieldset>
-    <label>
-      <span>{{ form.submitted_by.label }}</span>
-      {{ form.submitted_by }}
-    </label>
     <label class="check-row">
-      {{ form.confirmed }}
-      <span>{{ form.confirmed.label }}</span>
+      {{ form.referee_confirmed }}
+      <span>試合結果の送信者は {{ match.referee_team.name|default:"審判担当" }} チームで間違いありません</span>
     </label>
-    <button class="primary-button" type="submit">送信</button>
+    <button class="primary-button" type="submit" name="action" value="preview">次へ</button>
   </form>
 </section>
 {% endblock %}

@@ -9,5 +9,7 @@ urlpatterns = [
     path("t/<slug:slug>/", views.dashboard, name="dashboard"),
     path("t/<slug:slug>/manage/matches/", views.manage_matches, name="manage_matches"),
     path("t/<slug:slug>/team/<slug:token>/", views.team_progress, name="team_progress"),
+    path("court/<slug:token>/", views.court_result_entry, name="court_result_entry"),
+    path("court/<slug:token>/qr.svg", views.court_qr, name="court_qr"),
     path("score/<slug:token>/", views.submit_result, name="submit_result"),
 ]

@@ -39,9 +39,8 @@ class TournamentFlowTests(TestCase):
             {
                 "team_a_score": "25",
                 "team_b_score": "21",
-                "winner": str(self.team_a.id),
-                "submitted_by": "得点板担当",
-                "confirmed": "on",
+                "referee_confirmed": "on",
+                "action": "submit",
             },
         )
 
@@ -49,7 +48,71 @@ class TournamentFlowTests(TestCase):
         self.match.refresh_from_db()
         self.assertEqual(self.match.status, Match.Status.COMPLETED)
         self.assertEqual(self.match.winner, self.team_a)
+        self.assertEqual(self.match.submitted_by, self.referee.name)
         self.assertEqual(self.tournament.standings()[0]["team"], self.team_a)
+
+    def test_court_qr_url_routes_to_current_match_and_then_next_match(self):
+        next_match = Match.objects.create(
+            tournament=self.tournament,
+            court=self.court,
+            match_no=2,
+            starts_at=timezone.now() + timedelta(minutes=20),
+            result_entry_opens_at=timezone.now() - timedelta(minutes=1),
+            team_a=self.team_b,
+            team_b=self.referee,
+            referee_team=self.team_a,
+        )
+
+        response = self.client.get(
+            reverse("tournaments:court_result_entry", kwargs={"token": self.court.public_token})
+        )
+        self.assertContains(response, "Alpha")
+        self.assertContains(response, "Bravo")
+
+        self.client.post(
+            reverse("tournaments:court_result_entry", kwargs={"token": self.court.public_token}),
+            {
+                "team_a_score": "25",
+                "team_b_score": "21",
+                "referee_confirmed": "on",
+                "action": "submit",
+            },
+        )
+
+        response = self.client.get(
+            reverse("tournaments:court_result_entry", kwargs={"token": self.court.public_token})
+        )
+        self.assertContains(response, next_match.team_a.name)
+        self.assertContains(response, next_match.team_b.name)
+
+    def test_result_preview_confirms_winner_before_submission(self):
+        response = self.client.post(
+            reverse("tournaments:court_result_entry", kwargs={"token": self.court.public_token}),
+            {
+                "team_a_score": "24",
+                "team_b_score": "26",
+                "referee_confirmed": "on",
+                "action": "preview",
+            },
+        )
+
+        self.assertContains(response, "送信内容を確認")
+        self.assertContains(response, "Bravo 勝利")
+        self.match.refresh_from_db()
+        self.assertEqual(self.match.status, Match.Status.SCHEDULED)
+
+    def test_result_rejects_one_point_deuce_lead(self):
+        response = self.client.post(
+            reverse("tournaments:court_result_entry", kwargs={"token": self.court.public_token}),
+            {
+                "team_a_score": "26",
+                "team_b_score": "25",
+                "referee_confirmed": "on",
+                "action": "preview",
+            },
+        )
+
+        self.assertContains(response, "デュース時は2点差が必要です")
 
     def test_result_entry_is_hidden_before_open_time(self):
         self.match.result_entry_opens_at = timezone.now() + timedelta(minutes=10)
@@ -129,5 +192,18 @@ class TournamentFlowTests(TestCase):
         )
 
         self.assertContains(response, f"http://testserver/score/{self.match.entry_token}/")
+        self.assertContains(response, f"http://testserver{self.court.public_url()}")
+        self.assertContains(
+            response,
+            reverse("tournaments:court_qr", kwargs={"token": self.court.public_token}),
+        )
         self.assertContains(response, "チーム共有URL")
         self.assertContains(response, f"http://testserver{self.team_a.public_url()}")
+
+    def test_court_qr_endpoint_returns_svg(self):
+        response = self.client.get(
+            reverse("tournaments:court_qr", kwargs={"token": self.court.public_token})
+        )
+
+        self.assertEqual(response["Content-Type"], "image/svg+xml")
+        self.assertContains(response, "<svg", status_code=200)

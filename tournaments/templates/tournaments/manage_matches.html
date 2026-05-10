@@ -61,6 +61,27 @@
 
   <section class="panel">
     <div class="panel-title">
+      <h2>コート固定QR用URL</h2>
+    </div>
+    <div class="share-list">
+      {% for court in tournament.courts.all %}
+        <div class="qr-share-row">
+          <img class="qr-image" src="{% url 'tournaments:court_qr' court.public_token %}" alt="{{ court.name }} 結果入力QR">
+          <div class="qr-info">
+            <strong>{{ court.name }}</strong>
+            <small>{{ request.scheme }}://{{ request.get_host }}{{ court.public_url }}</small>
+            <div class="copy-row">
+              <a class="text-link" href="{{ court.public_url }}">開く</a>
+              <button class="copy-button" type="button" data-copy="{{ request.scheme }}://{{ request.get_host }}{{ court.public_url }}">コピー</button>
+            </div>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-title">
       <h2>登録済み試合</h2>
     </div>
     <div class="table-wrap">
@@ -71,7 +92,7 @@
             <th>開始</th>
             <th>カード</th>
             <th>審判</th>
-            <th>結果入力URL</th>
+            <th>個別入力URL</th>
           </tr>
         </thead>
         <tbody>

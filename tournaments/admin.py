@@ -35,6 +35,7 @@ class TeamAdmin(admin.ModelAdmin):
 class CourtAdmin(admin.ModelAdmin):
     list_display = ("name", "tournament", "order")
     list_filter = ("tournament",)
+    readonly_fields = ("public_token",)
 
 
 @admin.register(Match)
