@@ -1,0 +1,31 @@
+{% extends "tournaments/base.html" %}
+
+{% block title %}大会一覧{% endblock %}
+
+{% block content %}
+<section class="stack">
+  <div class="section-heading">
+    <p class="eyebrow">Public tournaments</p>
+    <h1>大会一覧</h1>
+  </div>
+
+  {% if tournaments %}
+    <div class="list">
+      {% for tournament in tournaments %}
+        <a class="list-row" href="{{ tournament.get_absolute_url }}">
+          <span>
+            <strong>{{ tournament.name }}</strong>
+            <small>{{ tournament.venue|default:"会場未設定" }}</small>
+          </span>
+          <span class="pill">{{ tournament.teams.count }}チーム</span>
+        </a>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="empty-state">
+      <h2>まだ公開中の大会がありません</h2>
+      <p>管理画面から大会、チーム、コート、試合順を登録すると、ここに進捗ページが表示されます。</p>
+    </div>
+  {% endif %}
+</section>
+{% endblock %}

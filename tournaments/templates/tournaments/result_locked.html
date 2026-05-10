@@ -1,0 +1,12 @@
+{% extends "tournaments/base.html" %}
+
+{% block title %}入力待機中{% endblock %}
+
+{% block content %}
+<section class="stack narrow">
+  <div class="empty-state">
+    <h1>結果入力はまだ開始していません</h1>
+    <p>{{ match.court.name }} 第{{ match.match_no }}試合の入力開始は {{ match.result_entry_opens_at|date:"H:i" }} です。</p>
+  </div>
+</section>
+{% endblock %}

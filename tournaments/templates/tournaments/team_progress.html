@@ -1,0 +1,45 @@
+{% extends "tournaments/base.html" %}
+
+{% block title %}{{ team.name }}{% endblock %}
+
+{% block content %}
+<section class="stack">
+  <div class="section-heading">
+    <p class="eyebrow">{{ tournament.name }}</p>
+    <h1>{{ team.name }}</h1>
+  </div>
+
+  <div class="match-list">
+    {% for match in matches %}
+      <article class="match-row {{ match.status }}">
+        <div class="match-meta">
+          <span>{{ match.court.name }} 第{{ match.match_no }}試合</span>
+          <span>{{ match.starts_at|date:"H:i" }}</span>
+        </div>
+        <div class="teams-line">
+          <strong>{{ match.team_a.name }}</strong>
+          <span>vs</span>
+          <strong>{{ match.team_b.name }}</strong>
+        </div>
+        <div class="match-foot">
+          {% if match.referee_team_id == team.id %}
+            <span class="pill duty">審判担当</span>
+          {% else %}
+            <span class="pill">試合</span>
+          {% endif %}
+          {% if match.status == "completed" %}
+            <span class="score">{{ match.team_a_score }} - {{ match.team_b_score }}</span>
+          {% else %}
+            <span>{{ match.get_status_display }}</span>
+          {% endif %}
+        </div>
+      </article>
+    {% empty %}
+      <div class="empty-state">
+        <h2>割り当てはまだありません</h2>
+        <p>試合順が登録されると、このチームの試合と審判担当が表示されます。</p>
+      </div>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,49 @@
+{% extends "tournaments/base.html" %}
+
+{% block title %}結果入力{% endblock %}
+
+{% block content %}
+<section class="stack narrow">
+  <div class="section-heading">
+    <p class="eyebrow">{{ match.tournament.name }} · {{ match.court.name }} 第{{ match.match_no }}試合</p>
+    <h1>試合結果入力</h1>
+  </div>
+
+  <div class="match-card">
+    <div class="teams-line large">
+      <strong>{{ match.team_a.name }}</strong>
+      <span>vs</span>
+      <strong>{{ match.team_b.name }}</strong>
+    </div>
+    <p class="muted">審判担当: {{ match.referee_team.name|default:"未設定" }}</p>
+  </div>
+
+  <form class="form-panel" method="post">
+    {% csrf_token %}
+    {{ form.non_field_errors }}
+    <div class="score-grid">
+      <label>
+        <span>{{ form.team_a_score.label }}</span>
+        {{ form.team_a_score }}
+      </label>
+      <label>
+        <span>{{ form.team_b_score.label }}</span>
+        {{ form.team_b_score }}
+      </label>
+    </div>
+    <fieldset>
+      <legend>勝利チーム</legend>
+      {{ form.winner }}
+    </fieldset>
+    <label>
+      <span>{{ form.submitted_by.label }}</span>
+      {{ form.submitted_by }}
+    </label>
+    <label class="check-row">
+      {{ form.confirmed }}
+      <span>{{ form.confirmed.label }}</span>
+    </label>
+    <button class="primary-button" type="submit">送信</button>
+  </form>
+</section>
+{% endblock %}
