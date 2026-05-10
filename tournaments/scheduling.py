@@ -8,7 +8,7 @@ ROUND_ROBIN_PAIRINGS = (
 )
 
 
-def build_two_league_round_robin_preview(tournament):
+def build_two_league_round_robin_preview(tournament, *, court_filter_id=None):
     teams = list(tournament.teams.all())
     courts = list(tournament.courts.all()[:2])
     if len(teams) < 8 or len(courts) < 2:
@@ -16,6 +16,8 @@ def build_two_league_round_robin_preview(tournament):
 
     league_a = teams[:4]
     league_b = teams[4:8]
+    team_total_matches = {team.id: 3 for team in league_a + league_b}
+    team_played_counts = {team.id: 0 for team in league_a + league_b}
     match_starts_at = datetime.combine(tournament.starts_at.date(), tournament.first_match_start_time)
     slot_delta = timedelta(
         minutes=tournament.match_duration_minutes + tournament.match_interval_minutes
@@ -28,27 +30,46 @@ def build_two_league_round_robin_preview(tournament):
         for pairing_index, (left_index, right_index) in enumerate(pairings, start=1):
             starts_at = match_starts_at + slot_delta * (slot_number - 1) + lunch_offset
             ends_at = starts_at + timedelta(minutes=tournament.match_duration_minutes)
+            match_candidates = [
+                {
+                    "league": "Aリーグ",
+                    "court": courts[0],
+                    "team_a": league_a[left_index],
+                    "team_b": league_a[right_index],
+                },
+                {
+                    "league": "Bリーグ",
+                    "court": courts[1],
+                    "team_a": league_b[left_index],
+                    "team_b": league_b[right_index],
+                },
+            ]
+            for match in match_candidates:
+                team_played_counts[match["team_a"].id] += 1
+                team_played_counts[match["team_b"].id] += 1
+                match["team_a_label"] = (
+                    f"{match['team_a'].name}"
+                    f"({team_played_counts[match['team_a'].id]}/{team_total_matches[match['team_a'].id]})"
+                )
+                match["team_b_label"] = (
+                    f"{match['team_b'].name}"
+                    f"({team_played_counts[match['team_b'].id]}/{team_total_matches[match['team_b'].id]})"
+                )
+
+            if court_filter_id:
+                match_candidates = [
+                    match for match in match_candidates if match["court"].id == court_filter_id
+                ]
+
             rows.append(
                 {
                     "is_break": False,
                     "slot": slot_number,
+                    "match_label": f"第{slot_number}試合",
                     "round": round_index,
                     "starts_at": starts_at,
                     "ends_at": ends_at,
-                    "matches": [
-                        {
-                            "league": "Aリーグ",
-                            "court": courts[0],
-                            "team_a": league_a[left_index],
-                            "team_b": league_a[right_index],
-                        },
-                        {
-                            "league": "Bリーグ",
-                            "court": courts[1],
-                            "team_a": league_b[left_index],
-                            "team_b": league_b[right_index],
-                        },
-                    ],
+                    "matches": match_candidates,
                 }
             )
             if tournament.has_lunch_break and slot_number == 3:
@@ -58,6 +79,7 @@ def build_two_league_round_robin_preview(tournament):
                     {
                         "is_break": True,
                         "slot": None,
+                        "match_label": "昼休憩",
                         "round": None,
                         "starts_at": break_starts_at,
                         "ends_at": break_ends_at,

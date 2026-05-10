@@ -322,5 +322,16 @@ class TournamentFlowTests(TestCase):
         self.assertContains(response, "09:45")
         self.assertContains(response, "10:10")
         self.assertContains(response, "10:35")
-        self.assertContains(response, "Alpha vs Bravo")
-        self.assertContains(response, "Echo vs Foxtrot")
+        self.assertContains(response, "第1試合")
+        self.assertContains(response, "全コート一括表示")
+        self.assertContains(response, "コート毎に表示(Aコート)")
+        self.assertContains(response, "Alpha(1/3) vs Bravo(1/3)")
+        self.assertContains(response, "Echo(1/3) vs Foxtrot(1/3)")
+
+        response = self.client.get(
+            reverse("tournaments:schedule_preview", kwargs={"slug": self.tournament.slug}),
+            {"display": f"court-{self.court.id}"},
+        )
+
+        self.assertContains(response, "Alpha(1/3) vs Bravo(1/3)")
+        self.assertNotContains(response, "Echo(1/3) vs Foxtrot(1/3)")

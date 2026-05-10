@@ -3,6 +3,7 @@
     {% for row in schedule_rows %}
       <article class="timeline-row">
         <div class="timeline-time">
+          <span>{{ row.match_label }}</span>
           <strong>{{ row.starts_at|date:"H:i" }}</strong>
           <small>{{ row.ends_at|date:"H:i" }}まで</small>
         </div>
@@ -14,7 +15,7 @@
               <div class="timeline-match">
                 <span class="pill">{{ match.league }}</span>
                 <strong>{{ match.court.name }}</strong>
-                <span>{{ match.team_a.name }} vs {{ match.team_b.name }}</span>
+                <span>{{ match.team_a_label }} vs {{ match.team_b_label }}</span>
               </div>
             {% endfor %}
           </div>

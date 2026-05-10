@@ -25,6 +25,16 @@
   <section class="panel">
     <div class="panel-title">
       <h2>仮進行表</h2>
+      <form class="display-form" method="get">
+        <label>
+          <span>表示形式</span>
+          <select name="display" onchange="this.form.submit()">
+            {% for option in display_options %}
+              <option value="{{ option.value }}"{% if option.value == selected_display %} selected{% endif %}>{{ option.label }}</option>
+            {% endfor %}
+          </select>
+        </label>
+      </form>
     </div>
     {% include "tournaments/_schedule_table.html" %}
   </section>

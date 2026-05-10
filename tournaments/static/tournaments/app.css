@@ -117,7 +117,12 @@ h2 {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 16px;
   margin-bottom: 12px;
+}
+
+.panel-title h2 {
+  min-width: 0;
 }
 
 .table-wrap {
@@ -564,11 +569,18 @@ input[type="checkbox"] {
 .timeline-time {
   display: grid;
   align-content: start;
-  gap: 2px;
+  gap: 3px;
+}
+
+.timeline-time span {
+  color: var(--accent-strong);
+  font-size: 13px;
+  font-weight: 800;
 }
 
 .timeline-time strong {
   font-size: 22px;
+  line-height: 1.05;
 }
 
 .timeline-matches {
@@ -587,6 +599,11 @@ input[type="checkbox"] {
   background: #fff;
 }
 
+.timeline-match > span:last-child {
+  overflow-wrap: anywhere;
+  font-weight: 700;
+}
+
 .timeline-break {
   display: grid;
   place-items: center;
@@ -596,6 +613,28 @@ input[type="checkbox"] {
   background: #fff2da;
   color: var(--warn);
   font-weight: 800;
+}
+
+.display-form {
+  margin-left: auto;
+}
+
+.display-form label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--muted);
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.display-form select {
+  min-height: 38px;
+  max-width: min(320px, 48vw);
+  padding: 6px 10px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 700;
 }
 
 .errorlist {
@@ -616,6 +655,25 @@ input[type="checkbox"] {
 
   h1 {
     font-size: 24px;
+  }
+
+  .panel-title {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .display-form {
+    margin-left: 0;
+  }
+
+  .display-form label {
+    align-items: stretch;
+    flex-direction: column;
+    white-space: normal;
+  }
+
+  .display-form select {
+    max-width: none;
   }
 
   .score-grid,

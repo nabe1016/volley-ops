@@ -129,6 +129,32 @@ def manage_teams(request, slug):
     )
 
 
+def schedule_display_context(tournament, request):
+    display_options = [{"value": "all", "label": "全コート一括表示"}]
+    courts = list(tournament.courts.all())
+    for court in courts:
+        display_options.append(
+            {"value": f"court-{court.id}", "label": f"コート毎に表示({court.name})"}
+        )
+
+    selected_display = request.GET.get("display", "all")
+    valid_values = {option["value"] for option in display_options}
+    if selected_display not in valid_values:
+        selected_display = "all"
+
+    court_filter_id = None
+    if selected_display.startswith("court-"):
+        court_filter_id = int(selected_display.removeprefix("court-"))
+
+    return {
+        "display_options": display_options,
+        "selected_display": selected_display,
+        "schedule_rows": build_two_league_round_robin_preview(
+            tournament, court_filter_id=court_filter_id
+        ),
+    }
+
+
 @staff_member_required
 def manage_settings(request, slug):
     tournament = get_object_or_404(Tournament, slug=slug)
@@ -141,11 +167,11 @@ def manage_settings(request, slug):
     else:
         form = TournamentSettingsForm(instance=tournament)
 
-    schedule_rows = build_two_league_round_robin_preview(tournament)
+    schedule_context = schedule_display_context(tournament, request)
     return render(
         request,
         "tournaments/manage_settings.html",
-        {"tournament": tournament, "form": form, "schedule_rows": schedule_rows},
+        {"tournament": tournament, "form": form, **schedule_context},
     )
 
 
@@ -161,11 +187,11 @@ def schedule_preview(request, slug):
     else:
         form = TournamentSettingsForm(instance=tournament)
 
-    schedule_rows = build_two_league_round_robin_preview(tournament)
+    schedule_context = schedule_display_context(tournament, request)
     return render(
         request,
         "tournaments/schedule_preview.html",
-        {"tournament": tournament, "form": form, "schedule_rows": schedule_rows},
+        {"tournament": tournament, "form": form, **schedule_context},
     )
 
 
